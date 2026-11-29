@@ -125,7 +125,200 @@ I just need to remember:
 
 ---
 
-# 04. The Most Important Array Rule
+# 04. How Does Java Find an Element in Memory?
+
+I know how to access an element:
+
+```java
+int[] numbers = {10, 20, 30, 40, 50};
+
+System.out.println(numbers[3]); // 40
+```
+
+But here's a better question:
+
+> How does Java find `numbers[3]` so quickly? Does it start at `10`, then move to `20`, then `30`, and finally reach `40`?
+
+**No. Direct array access does not need to search through the earlier elements.** The key idea is that an array gives the JVM enough information to calculate the location of an element from its index.
+
+## First, Imagine the Array as a Row of Equal-Sized Slots
+
+For understanding indexed access, picture the array's element storage as consecutive slots:
+
+```text
+numbers
+   │
+   ▼
++------+------+------+------+------+
+|  10  |  20  |  30  |  40  |  50  |
++------+------+------+------+------+
+   0      1      2      3      4      <- indexes
+```
+
+Each slot is one position in the array. Because every element has the same declared type, the slots can be treated as equal-sized for this addressing model.
+
+Think of a cinema row: if every seat is the same width, and I know where seat 1 begins, I can calculate where seat 5 is. I don't have to walk past seats 2, 3, and 4 to find it.
+
+## Example 1: Finding `numbers[3]` in an `int[]`
+
+Let's use imaginary addresses to understand the calculation. Suppose:
+
+- The first element's storage begins at address `1000`.
+- Each `int` element slot occupies `4 bytes` in this simplified example.
+
+The rule is:
+
+```text
+Element Address = Base Address + (Index × Element Size)
+```
+
+Now let's calculate the location of index `3`:
+
+```text
+Base Address  = 1000
+Index         = 3
+Element Size  = 4 bytes
+
+Element Address = 1000 + (3 × 4)
+                = 1000 + 12
+                = 1012
+```
+
+So index `3` is located 12 bytes after the start of the element storage.
+
+```text
+Imaginary address      Element      Index
+
+1000                   [ 10 ]         0
+1004                   [ 20 ]         1
+1008                   [ 30 ]         2
+1012                   [ 40 ]         3  ◄── numbers[3]
+1016                   [ 50 ]         4
+```
+
+The addresses are only an illustration. I am learning the calculation, not trying to inspect real JVM addresses.
+
+## Example 2: Why Does the First Index Start at Zero?
+
+Use the same formula, but ask for index `0`:
+
+```text
+Element Address = Base Address + (Index × Element Size)
+                = 1000 + (0 × 4)
+                = 1000
+```
+
+There is no extra distance to travel. The first element is at the starting position.
+
+For index `1`, Java's addressing model moves one slot forward. For index `2`, it moves two slots forward:
+
+```text
+Index 0 -> 1000 + (0 × 4) = 1000
+Index 1 -> 1000 + (1 × 4) = 1004
+Index 2 -> 1000 + (2 × 4) = 1008
+Index 3 -> 1000 + (3 × 4) = 1012
+Index 4 -> 1000 + (4 × 4) = 1016
+```
+
+That's the useful intuition behind zero-based indexing:
+
+> **The index counts how many element slots away the requested element is from the first one.**
+
+## Example 3: The Same Idea with a Different Element Size
+
+Imagine a `double[]`. In a simplified example, suppose each element slot takes `8 bytes`:
+
+```java
+double[] prices = {19.99, 25.50, 12.75, 40.00};
+```
+
+If the first element begins at imaginary address `2000`, then index `2` would be calculated like this:
+
+```text
+Element Address = 2000 + (2 × 8)
+                = 2016
+```
+
+The important part is not memorizing `4` or `8`. The important part is understanding that the index is multiplied by the size of one element slot to calculate the offset.
+
+## Direct Access vs Searching — These Are Not the Same
+
+Look at these two tasks:
+
+**Task A: I already know the index.**
+
+```java
+int value = numbers[4];
+```
+
+The JVM can calculate the location for index `4` directly. It doesn't need to inspect indexes `0` through `3` first.
+
+**Task B: I know the value, but not its index.**
+
+```java
+int target = 50;
+int foundIndex = -1;
+
+for (int i = 0; i < numbers.length; i++) {
+    if (numbers[i] == target) {
+        foundIndex = i;
+        break;
+    }
+}
+```
+
+Here, my program checks elements one by one until it finds `50`. That is a search, and in the worst case it may inspect every element.
+
+So remember the difference:
+
+| Operation | What I know | What Java/program must do |
+|---|---|---|
+| `numbers[4]` | The index | Access that indexed position directly |
+| Search for `50` | The value | Check elements until the value is found |
+
+## Why Is Indexed Access O(1)?
+
+The address calculation uses a fixed number of steps: use the starting location, use the index, and calculate the offset. The amount of work for that calculation does not grow with the array's length.
+
+That's why accessing an element by a valid index is described as **O(1), or constant time**:
+
+```java
+int first = numbers[0];
+int last = numbers[4];
+```
+
+Both are direct indexed accesses. The array having 5 elements or 5 million elements does not turn `numbers[4]` into a scan through all the earlier elements.
+
+Java also checks that the index is valid. For example, an array of length `5` has indexes `0` through `4`; trying `numbers[5]` causes an `ArrayIndexOutOfBoundsException`.
+
+### One Important Java Detail
+
+This is a **conceptual model** for understanding array indexing, not a promise that Java exposes raw memory addresses. Java code cannot normally ask for an array's physical base address, and the Java language specification does not guarantee a particular physical memory layout for every JVM. Real array objects also have implementation details such as object headers and alignment.
+
+For a reference-type array such as `String[]`, each array slot holds a **reference** to an object; the referenced `String` object itself is not stored inside that slot as a full object.
+
+I don't need to calculate real addresses in Java. I only need to remember:
+
+> **When I know the index, the JVM can locate that array position directly instead of searching from the beginning.**
+
+### Quick Check — Test My Understanding
+
+Consider:
+
+```java
+int[] scores = {65, 72, 88, 91, 79};
+```
+
+1. What is the index of `91`?
+2. If the base address is `5000` and each element slot is `4 bytes`, what is the illustrative address for `scores[3]`?
+3. Does `scores[3]` need to inspect `scores[0]`, `scores[1]`, and `scores[2]` first?
+4. If I want to find the index of the value `91` but don't know its index, is that direct access or searching?
+
+**Answers:** `3`; `5012`; no; searching.
+
+If I can explain why those answers are correct, I understand the central idea behind array memory addressing.
+
+# 05. The Most Important Array Rule
 
 Suppose:
 
@@ -190,7 +383,7 @@ is invalid.
 
 ---
 
-# 05. `int[] arr` — What Does This Actually Mean?
+# 06. `int[] arr` — What Does This Actually Mean?
 
 This is where I need to stop thinking like a beginner.
 
@@ -233,7 +426,7 @@ means:
 
 ---
 
-# 06. Then What Does `new int[5]` Do?
+# 07. Then What Does `new int[5]` Do?
 
 Now I write:
 
@@ -270,7 +463,7 @@ This distinction is VERY important.
 
 ---
 
-# 07. The Memory Model I Need to Remember
+# 08. The Memory Model I Need to Remember
 
 For learning purposes, I should visualize Java like this:
 
@@ -305,7 +498,7 @@ I'm basically saying:
 
 ---
 
-# 08. Primitive Variable vs Array Variable
+# 09. Primitive Variable vs Array Variable
 
 This is where the difference becomes clearer.
 
@@ -343,7 +536,7 @@ This is why arrays behave differently from simple `int`, `double`, `char`, etc.
 
 ---
 
-# 09. The Biggest "Aha!" Moment — Copying an Array
+# 10. The Biggest "Aha!" Moment — Copying an Array
 
 Suppose I write:
 
@@ -389,7 +582,7 @@ This is one of the most important things about arrays in Java.
 
 ---
 
-# 10. Let Me Prove It to Myself
+# 11. Let Me Prove It to Myself
 
 ```java
 int[] a = {10, 20, 30};
@@ -437,7 +630,7 @@ also gives:
 
 ---
 
-# 11. So How Do I Actually Copy an Array?
+# 12. So How Do I Actually Copy an Array?
 
 If I want two separate arrays, I need to create another array object.
 
@@ -491,7 +684,7 @@ or other techniques to make copying easier.
 
 ---
 
-# 12. What Happens When I Pass an Array to a Method?
+# 13. What Happens When I Pass an Array to a Method?
 
 This is another place where the reference model saves me.
 
@@ -539,7 +732,7 @@ changes the same array.
 
 ---
 
-# 13. Java Is Pass-by-Value
+# 14. Java Is Pass-by-Value
 
 This is important:
 
@@ -569,7 +762,7 @@ arr = new int[]{7, 8, 9};
 
 ---
 
-# 14. The Method Reassignment Trap
+# 15. The Method Reassignment Trap
 
 Consider:
 
@@ -661,7 +854,7 @@ But `numbers` still points to:
 
 ---
 
-# 15. What If My Array Reference Is `null`?
+# 16. What If My Array Reference Is `null`?
 
 ```java
 int[] numbers = null;
@@ -693,47 +886,35 @@ because I'm trying to access something through a reference that points to nothin
 
 ---
 
-# 16. Why Is Array Access So Fast?
+# 17. Why Is Array Access So Fast?
 
-Suppose:
+I have already seen how base-plus-offset addressing works in Section 04.
 
-```java
-int[] numbers = {10, 20, 30, 40, 50};
-```
-
-and I want:
+When I write:
 
 ```java
 numbers[4]
 ```
 
-I don't have to manually search:
+Java can calculate the element's location using:
 
 ```text
-10 → 20 → 30 → 40 → 50
+Memory Address = Base Address + (Index × Element Size)
 ```
 
-The array provides indexed access.
-
-So:
-
-```java
-numbers[index]
-```
-
-is generally:
+It doesn't need to search through the earlier elements. That is why accessing an array element by a valid index takes:
 
 ```text
-O(1)
+O(1) — Constant Time
 ```
 
-This means the access time doesn't grow linearly with the number of elements.
+The number of elements in the array does not make this indexed lookup grow linearly. Java still performs an array-bounds check, but the access remains constant-time in the usual array model.
 
 This is one of the reasons arrays are so important in DSA.
 
 ---
 
-# 17. But Arrays Have a Weakness
+# 18. But Arrays Have a Weakness
 
 Arrays are fixed-size.
 
@@ -775,7 +956,7 @@ ArrayList
 
 ---
 
-# 18. Now Let's Go One Level Deeper — 2D Arrays
+# 19. Now Let's Go One Level Deeper — 2D Arrays
 
 Now that I understand references, multidimensional arrays become MUCH easier.
 
@@ -807,7 +988,7 @@ But the **Java memory model** is more interesting.
 
 ---
 
-# 19. A 2D Array Is Basically an Array of Arrays
+# 20. A 2D Array Is Basically an Array of Arrays
 
 Think:
 
@@ -834,7 +1015,7 @@ This explains a LOT.
 
 ---
 
-# 20. Why Do I Use Two Indexes?
+# 21. Why Do I Use Two Indexes?
 
 Because:
 
@@ -891,7 +1072,7 @@ matrix[1][2] → 60
 
 ---
 
-# 21. Creating a 2D Array
+# 22. Creating a 2D Array
 
 ```java
 int[][] matrix = new int[3][4];
@@ -952,7 +1133,7 @@ Answer:
 
 ---
 
-# 22. The Cool Part — Jagged Arrays
+# 23. The Cool Part — Jagged Arrays
 
 Because each row is actually its own array, the rows don't have to be the same size.
 
@@ -992,7 +1173,7 @@ This is called a **jagged array**.
 
 ---
 
-# 23. Traversing a 2D Array
+# 24. Traversing a 2D Array
 
 This is the standard pattern:
 
@@ -1026,7 +1207,7 @@ means:
 
 ---
 
-# 24. Why `matrix[i].length`?
+# 25. Why `matrix[i].length`?
 
 Suppose:
 
@@ -1075,7 +1256,7 @@ for (int i = 0; i < matrix.length; i++) {
 
 ---
 
-# 25. 3D Arrays — Don't Let the Syntax Scare Me
+# 26. 3D Arrays — Don't Let the Syntax Scare Me
 
 I can keep extending the same idea.
 
@@ -1111,7 +1292,7 @@ The same reference concept is still underneath everything.
 
 ---
 
-# 26. The Big Connection
+# 27. The Big Connection
 
 Now I can see something important.
 
@@ -1167,7 +1348,7 @@ They're just **arrays built using the same reference concept again and again.**
 
 ---
 
-# 27. My Final Mental Model
+# 28. My Final Mental Model
 
 If I see:
 
