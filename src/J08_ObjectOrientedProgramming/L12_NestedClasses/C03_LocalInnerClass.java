@@ -1,13 +1,14 @@
+
 package J08_ObjectOrientedProgramming.L12_NestedClasses;
 
 /*
- Local Class
+ Local Inner Class
 
  Why am I learning this?
  Sometimes a class is needed only inside one particular method.
  In that case, creating a separate top-level class is unnecessary.
 
- A local class allows me to define a class inside a method,
+ A local inner class allows me to define a class inside a method,
  so its scope and usage remain limited to that method.
 
  Here, PaymentReceipt is needed only while processing a payment.
@@ -15,7 +16,7 @@ package J08_ObjectOrientedProgramming.L12_NestedClasses;
  directly inside the processPayment() method.
  */
 
-public class C03_LocalClass {
+public class C03_LocalInnerClass {
 
     public static void main(String[] args) {
 
@@ -45,14 +46,14 @@ class Payment {
     void processPayment() {
 
         /*
-         PaymentReceipt is a local class because it is declared
+         PaymentReceipt is a local inner class because it is declared
          inside a method instead of directly inside the class.
 
          Why make it local?
          The receipt is needed only during payment processing.
          No other method needs to directly create or use it.
 
-         A local class can also access the instance members
+         A local inner class can also access the instance members
          of its enclosing class.
 
          Here, PaymentReceipt can directly access:

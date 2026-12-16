@@ -1,1250 +1,873 @@
-# Lesson 12 — Nested Classes
+# Lesson 12: Nested Classes in Java
 
-## Why Am I Learning This?
+## What Am I Going to Study?
 
-So far, I have learned how to create classes, objects, constructors, inheritance, abstraction, polymorphism and interfaces.
+By the end of this lesson, I should understand how Java allows one class to be declared inside another class, why this feature exists, and how to use it correctly.
 
-Now I want to understand **Nested Classes**.
+### Part 1 — Understanding Nested Classes
+1. What is a nested class?
+2. Why do we need nested classes?
+3. Nested class vs top-level class.
+4. The four types of nested classes.
 
-At first, putting one class inside another class may look unnecessary.
+### Part 2 — Understanding Each Type
+5. Static Nested Class
+6. Member Inner Class
+7. Local Inner Class
+8. Anonymous Inner Class
 
-But sometimes a class is strongly related to another class and is useful only within that particular context.
+### Part 3 — Accessing Members
+9. Accessing outer class fields and methods.
+10. Accessing private members.
+11. Static vs non-static member access.
+12. Accessing local variables.
+13. Using `OuterClass.this`.
+14. Understanding object creation and references.
 
-Java allows me to define that class inside another class.
-
-This helps me with:
-
-* Better code organization
-* Logical grouping of related classes
-* Encapsulation
-* Small helper classes
-* Understanding Java's own APIs and libraries
-* Writing cleaner real-world Java code
-
-The important thing is that I don't want to simply memorize four types.
-
-I want to understand:
-
-> **Why does each type exist, how is it connected to its surrounding code, and when would I actually use it?**
-
----
-
-# What Am I Going To Learn?
-
-In this lesson, I will learn four commonly used types of nested classes:
-
-```text
-Nested Classes
-│
-├── Static Nested Class
-├── Inner Class
-├── Local Class
-└── Anonymous Class
-```
-
-I will learn them in this order:
-
-```text
-Static Nested Class
-        ↓
-Inner Class
-        ↓
-Local Class
-        ↓
-Anonymous Class
-```
-
-Each type represents a different kind of relationship:
-
-```text
-Static Nested Class
-→ Related to the outer class
-
-Inner Class
-→ Related to a specific outer object
-
-Local Class
-→ Needed only inside a specific method/block
-
-Anonymous Class
-→ One-off implementation without a class name
-```
+### Part 4 — Important Java Concepts
+15. Access modifiers in nested classes.
+16. Constructors and nested classes.
+17. Static members inside inner classes.
+18. Nested classes and encapsulation.
+19. Common mistakes and best practices.
 
 ---
 
-# 1. First Understand The Problem
+# 1. What Is a Nested Class?
 
-Suppose I have a bank account:
+A **nested class** is a class declared inside another class or interface.
 
-```java
-class BankAccount {
-
-}
-```
-
-Now I want to define some rules related specifically to bank accounts:
-
-```text
-Minimum balance
-Withdrawal limit
-Transaction rules
-```
-
-I could create another top-level class:
-
-```java
-class AccountRules {
-
-}
-```
-
-But now `BankAccount` and `AccountRules` are completely separate.
-
-If `AccountRules` exists mainly to support `BankAccount`, I can keep them together:
-
-```java
-class BankAccount {
-
-    static class AccountRules {
-
-    }
-}
-```
-
-Now the relationship is clear:
-
-```text
-BankAccount
-     │
-     └── AccountRules
-```
-
-This is the basic idea behind **Nested Classes**.
-
----
-
-# 2. What Is A Nested Class?
-
-A nested class is simply a class declared inside another class.
+The class containing the nested class is called the **Outer Class**, and the class declared inside it is called the **Nested Class**.
 
 ```java
 class Outer {
 
     class Inner {
-
+        // Nested class
     }
 }
 ```
 
 Here:
+- `Outer` is the outer class.
+- `Inner` is the nested class.
 
-```text
-Outer
-  │
-  └── Inner
+A nested class is useful when one class is closely related to another and does not need to exist independently.
+
+## Why Do We Need Nested Classes?
+
+Imagine creating a `Student` class.
+
+A student has personal information and an address. The address is closely related to the student, so we can place the `Address` class inside `Student`.
+
+```java
+class Student {
+
+    private String name;
+
+    class Address {
+        private String city;
+    }
+}
 ```
 
-`Outer` is the outer class.
+This keeps related classes together and makes the relationship clear.
 
-`Inner` is the nested class.
-
-The main reason for doing this is **logical grouping**.
-
-If one class is closely related to another class, I can keep them together instead of creating two unrelated top-level classes.
+**Important:** A nested class is still a separate class. It does not mean that its objects automatically become part of the outer object's memory.
 
 ---
 
-# 3. Types Of Nested Classes
+# 2. Types of Nested Classes
 
-For this lesson, I will use this four-part classification:
+Java provides four commonly studied types of nested classes.
 
-```text
-Nested Classes
-│
-├── Static Nested Class
-├── Inner Class
-├── Local Class
-└── Anonymous Class
-```
+| Type | Declared inside | Requires outer object to create? |
+|---|---|---|
+| Static Nested Class | Class | No |
+| Member Inner Class | Class | Yes |
+| Local Inner Class | Method/block | No separate outer-object syntax |
+| Anonymous Inner Class | Expression/block | Depends on enclosing context |
 
-One terminology detail is important:
+The most important distinction is whether the nested class is `static` or non-static.
 
-> **Nested class** is the broad term. Technically, an inner class is a non-static nested class.
-
-For learning these concepts practically, I will treat the four types separately because each has a different use case.
+- A **static nested class** belongs to the outer class itself.
+- A **non-static inner class** is associated with an instance of the outer class.
 
 ---
 
-# 4. Static Nested Class
+# 3. Static Nested Class
 
 A static nested class is a class declared inside another class using the `static` keyword.
 
 ```java
 class BankAccount {
 
-    static class AccountRules {
+    private static String bankName = "State Bank";
 
-    }
-}
-```
-
-The important idea is:
-
-> A static nested class is related to the outer class, but it does not require an object of the outer class.
-
----
-
-## Key Properties
-
-### 1. No Outer Object Required
-
-I can create it without creating an object of the outer class first.
-
-```java
-BankAccount.AccountRules rules =
-        new BankAccount.AccountRules();
-```
-
-I don't need:
-
-```java
-BankAccount account = new BankAccount();
-```
-
----
-
-### 2. Related To The Outer Class
-
-It is placed inside the outer class because the two concepts are logically related.
-
-```text
-BankAccount
-     │
-     └── AccountRules
-```
-
----
-
-### 3. Direct Access To Static Members
-
-A static nested class can directly access static members of the outer class.
-
-```java
-class BankAccount {
-
-    static String bankName = "SBI";
+    private double balance = 5000;
 
     static class AccountRules {
 
-        void showBank() {
+        void displayRules() {
             System.out.println(bankName);
         }
     }
 }
 ```
 
----
+### What Is Happening?
 
-### 4. No Direct Access To Instance Members
+1. `AccountRules` is declared using `static`.
+2. It can directly access the outer class's static members.
+3. It cannot directly access the outer class's non-static members because those members belong to an object.
+4. It does not require a `BankAccount` object to be created.
 
-Suppose the outer class has:
-
-```java
-String accountHolder;
-```
-
-The static nested class cannot directly use:
-
-```java
-System.out.println(accountHolder);
-```
-
-because `accountHolder` belongs to a particular `BankAccount` object.
-
-If the nested class needs it, I must provide a `BankAccount` object explicitly.
-
----
-
-### 5. It Behaves Like A Normal Class
-
-A static nested class can have:
-
-* Fields
-* Methods
-* Constructors
-* Static members
-* Its own nested classes
-
-It is not a restricted or special kind of object.
-
----
-
-# 5. Practical Example — BankAccount And AccountRules
-
-This example fits a static nested class naturally.
-
-Account rules are common to the bank account system.
-
-They don't belong specifically to Vivek's account or Rahul's account.
-
-```java
-class BankAccount {
-
-    private static String bankName = "State Bank of India";
-
-    static class AccountRules {
-
-        void showRules() {
-
-            System.out.println("Bank: " + bankName);
-            System.out.println("Minimum Balance: ₹1000");
-            System.out.println("ATM Withdrawal Limit: ₹20,000");
-        }
-    }
-}
-```
-
-I can use it like this:
+### Creating Its Object
 
 ```java
 BankAccount.AccountRules rules =
         new BankAccount.AccountRules();
 
-rules.showRules();
+rules.displayRules();
 ```
 
-The relationship is:
+Notice that we use the outer class name, not an outer object.
 
-```text
-BankAccount
-     │
-     ├── bankName
-     │
-     └── AccountRules
-             │
-             └── Common rules
-```
+### Can a Static Nested Class Access Non-Static Members?
 
-The rules belong to the **BankAccount system**, not to one particular account object.
-
----
-
-# 6. Static Nested Class And Instance Data
-
-Now suppose I have:
+Not directly.
 
 ```java
 class BankAccount {
 
-    private String accountHolder;
+    private double balance = 5000;
 
     static class AccountRules {
 
-        void showAccountHolder() {
-            // Cannot directly access accountHolder
+        void displayBalance() {
+            // System.out.println(balance); // Error
         }
     }
 }
 ```
 
-Why can't `AccountRules` directly access `accountHolder`?
+**Why?**
 
-Because `accountHolder` belongs to an individual object.
+`balance` belongs to a particular `BankAccount` object. But a static nested class can exist without any `BankAccount` object.
 
-For example:
-
-```java
-BankAccount vivekAccount = new BankAccount();
-BankAccount rahulAccount = new BankAccount();
-```
-
-There are two different objects.
-
-The static nested class doesn't automatically know which one I mean.
-
-So I can explicitly provide the object:
+However, it can access non-static members through an explicitly provided object:
 
 ```java
-void showAccountHolder(BankAccount account) {
+class BankAccount {
 
-    System.out.println(account.accountHolder);
+    private double balance = 5000;
+
+    static class AccountRules {
+
+        void displayBalance(BankAccount account) {
+            System.out.println(account.balance);
+        }
+    }
 }
 ```
 
-The flow becomes:
+Here, `account.balance` works because we have provided the required outer object.
 
-```text
-AccountRules
-      │
-      │ receives BankAccount reference
-      ↓
-BankAccount object
-      │
-      └── accountHolder
-```
-
-### Main Rule
-
-> A static nested class can directly access outer static members, but it needs an explicit outer object/reference to access outer instance members.
+**Remember:** Static nested classes can access all static members directly, but non-static members require an object reference.
 
 ---
 
-# 7. Inner Class
+# 4. Member Inner Class
 
-Now I remove the `static` keyword.
+A member inner class is a non-static class declared directly inside another class.
 
 ```java
 class Student {
 
-    String name;
+    private String name = "Rahul";
+    private int rollNumber = 101;
 
     class Address {
 
-        void showStudentName() {
+        private String city;
+        private String state;
+
+        Address(String city, String state) {
+            this.city = city;
+            this.state = state;
+        }
+
+        void displayAddress() {
             System.out.println(name);
+            System.out.println(rollNumber);
+            System.out.println(city);
+            System.out.println(state);
         }
     }
 }
 ```
 
-This is an **Inner Class**.
+### What Is Happening?
 
-The main difference is:
+1. `Address` is declared inside `Student`.
+2. `Address` is non-static.
+3. It has access to the outer object's instance members.
+4. It can directly access even the outer class's private fields and methods.
+5. It is associated with a particular `Student` object.
 
-> An inner class is associated with a specific object of the outer class.
-
----
-
-## Key Properties
-
-### 1. Outer Object Required
-
-I need an outer object before I can create the inner class object.
+### Creating Its Object
 
 ```java
-Student student =
-        new Student("Vivek");
+Student student = new Student();
 
 Student.Address address =
-        student.new Address();
+        student.new Address("Koderma", "Jharkhand");
+
+address.displayAddress();
 ```
 
----
+Understand this syntax carefully:
 
-### 2. Connected To A Specific Object
+`student.new Address(...)`
 
-The inner class object is associated with the particular outer object used to create it.
+We first need a `Student` object because every `Address` inner object is associated with an enclosing `Student` object.
 
-```text
-Student object
-      │
-      └── Address object
-```
+### Accessing Outer Class Members
 
----
+A member inner class can access:
 
-### 3. Direct Access To Instance Members
-
-Because the inner class is connected to an outer object, it can directly access that object's instance members.
-
-```java
-class Student {
-
-    String name;
-
-    class Address {
-
-        void showName() {
-            System.out.println(name);
-        }
-    }
-}
-```
-
----
-
-### 4. Can Also Access Static Members
-
-An inner class can also access static members of the outer class.
-
-So its access is broader than a static nested class when it comes to outer instance data.
-
----
-
-# 8. Practical Example — Student And Address
-
-This is a natural example because an address belongs to a particular student.
-
-```java
-class Student {
-
-    String name;
-
-    Student(String name) {
-        this.name = name;
-    }
-
-    class Address {
-
-        void showAddress() {
-
-            System.out.println(
-                    name + " lives in Mohali."
-            );
-        }
-    }
-}
-```
-
-Usage:
-
-```java
-Student vivek =
-        new Student("Vivek");
-
-Student.Address address =
-        vivek.new Address();
-
-address.showAddress();
-```
-
-The relationship is:
-
-```text
-Vivek Student Object
-        │
-        └── Address
-```
-
-If I create another student:
-
-```java
-Student rahul =
-        new Student("Rahul");
-```
-
-then:
-
-```text
-Vivek
-  │
-  └── Address
-
-Rahul
-  │
-  └── Address
-```
-
-Each inner-class object is connected to its own outer object.
-
----
-
-# 9. Static Nested Class vs Inner Class
-
-This is one of the most important comparisons in this lesson.
-
-| Static Nested Class                           | Inner Class                                |
-| --------------------------------------------- | ------------------------------------------ |
-| Does not require outer object                 | Requires outer object                      |
-| Related to outer class                        | Associated with outer object               |
-| Directly accesses outer static members        | Can access outer static members            |
-| Cannot directly access outer instance members | Can directly access outer instance members |
-| Created with `new Outer.Nested()`             | Created with `outer.new Inner()`           |
-
-The easiest mental model:
-
-```text
-Static Nested Class
-        ↓
-"I am related to the class."
-
-
-Inner Class
-        ↓
-"I am connected to an object."
-```
-
----
-
-# 10. Local Class
-
-Now I move from class-level relationships to **method-level scope**.
-
-A local class is declared inside:
-
-* A method
-* A constructor
-* A block
+- Outer class instance variables.
+- Outer class instance methods.
+- Outer class static variables.
+- Outer class static methods.
+- Outer class private members.
 
 Example:
 
 ```java
-class Order {
+class Student {
 
-    void calculateBill() {
+    private String name = "Rahul";
 
-        class BillCalculator {
+    private void study() {
+        System.out.println("Student is studying");
+    }
 
-            double calculate(double price, double tax) {
-                return price + tax;
+    class Address {
+
+        void display() {
+            System.out.println(name);
+            study();
+        }
+    }
+}
+```
+
+Both `name` and `study()` are private, but the inner class can access them.
+
+### What If Both Classes Have Members With the Same Name?
+
+Use `OuterClass.this` to refer to the enclosing outer object.
+
+```java
+class Student {
+
+    private String name = "Rahul";
+
+    class Address {
+
+        private String name = "Punjab";
+
+        void display() {
+            System.out.println(name);
+            System.out.println(Student.this.name);
+        }
+    }
+}
+```
+
+Output:
+
+```text
+Punjab
+Rahul
+```
+
+- `name` refers to the inner class's field.
+- `Student.this.name` refers to the outer object's field.
+
+**Remember:** `OuterClass.this` gives you the current enclosing outer object.
+
+---
+
+# 5. Local Inner Class
+
+A local inner class is a class declared inside a method, constructor, or block.
+
+It is accessible only within the block in which it is declared.
+
+```java
+class Payment {
+
+    void processPayment() {
+
+        String transactionId = "TXN101";
+
+        class PaymentReceipt {
+
+            void printReceipt() {
+                System.out.println("Payment successful");
+                System.out.println(transactionId);
             }
         }
 
-        BillCalculator calculator =
-                new BillCalculator();
-
-        double total =
-                calculator.calculate(500, 90);
-
-        System.out.println("Total: ₹" + total);
+        PaymentReceipt receipt = new PaymentReceipt();
+        receipt.printReceipt();
     }
 }
 ```
 
-The structure is:
+### What Is Happening?
 
-```text
-Order
- │
- └── calculateBill()
-        │
-        └── BillCalculator
-```
+1. `PaymentReceipt` is declared inside `processPayment()`.
+2. It can be used only inside `processPayment()`.
+3. It can access the local variable `transactionId`.
+4. It can also access accessible members of the enclosing `Payment` object.
+5. Its object must be created within the method or block where it is declared.
 
-`BillCalculator` only exists within the scope of `calculateBill()`.
+### Important Rule: Local Variables Must Be Final or Effectively Final
 
----
+A local inner class can access a local variable only when that variable is `final` or effectively final.
 
-# 11. Local Class — Key Properties
+**Effectively final** means the variable is not declared `final`, but its value is never changed after initialization.
 
-### 1. Method-Level Scope
-
-The class is declared inside a method, constructor or block.
-
----
-
-### 2. Limited Visibility
-
-I can only use the local class within the scope where it was declared.
-
----
-
-### 3. Useful For Small Helpers
-
-It is useful when I need a helper class for one specific operation.
-
----
-
-### 4. Keeps Implementation Local
-
-If no other part of my program needs the helper, I don't have to expose it as a separate top-level class.
-
----
-
-### 5. Can Access Surrounding Context
-
-A local class can access members of its surrounding class and local variables that are final or effectively final.
-
----
-
-# 12. Why Is `BillCalculator` A Good Local Class?
-
-Suppose I have:
+Valid:
 
 ```java
-void calculateBill()
-```
+void processPayment() {
 
-and inside that method I need some calculation logic.
+    int amount = 500;
 
-But I don't need `BillCalculator` anywhere else.
-
-Creating a separate class would add unnecessary code outside the place where it is actually used.
-
-So I can keep it exactly where it is needed:
-
-```text
-calculateBill()
-      │
-      └── BillCalculator
-```
-
-This is the main idea:
-
-> If a helper class is useful only inside one particular block of code, I can keep its scope limited to that block.
-
----
-
-# 13. Anonymous Class
-
-The last type is an **Anonymous Class**.
-
-An anonymous class is a class that has **no explicit name**.
-
-It is commonly useful when I need a one-off implementation of:
-
-* An interface
-* An abstract class
-
-For example:
-
-```java
-interface ClickListener {
-
-    void onClick();
-}
-```
-
-Instead of creating another named class:
-
-```java
-class MyClickListener implements ClickListener {
-
-    @Override
-    public void onClick() {
-        System.out.println("Button clicked!");
+    class Receipt {
+        void display() {
+            System.out.println(amount);
+        }
     }
 }
 ```
 
-I can directly create the implementation:
+Invalid:
 
 ```java
-ClickListener listener = new ClickListener() {
+void processPayment() {
 
-    @Override
-    public void onClick() {
-        System.out.println("Button clicked!");
+    int amount = 500;
+    amount = 1000;
+
+    class Receipt {
+        void display() {
+            // System.out.println(amount); // Error
+        }
     }
-};
-```
-
-There is no explicit class name.
-
-That is why it is called **anonymous**.
-
----
-
-# 14. Anonymous Class — Key Properties
-
-### 1. No Explicit Class Name
-
-I define the class without giving it a name.
-
----
-
-### 2. Class And Object Creation Together
-
-The class definition and object creation happen in the same expression.
-
-```java
-new ClickListener() {
-
-    @Override
-    public void onClick() {
-
-    }
-};
-```
-
----
-
-### 3. Usually Used For One-Off Behavior
-
-If I need a specific implementation only in one place, creating a separate named class may be unnecessary.
-
----
-
-### 4. Works With Interfaces And Abstract Classes
-
-An anonymous class can:
-
-* Implement an interface
-* Extend a class
-* Extend an abstract class
-
----
-
-### 5. Cannot Be Reused By A Class Name
-
-Since I never give the class a name, I cannot later write:
-
-```java
-new MyClickListener();
-```
-
-because there is no `MyClickListener` class.
-
----
-
-# 15. Practical Example — Button Click
-
-Suppose I have:
-
-```java
-interface ClickListener {
-
-    void onClick();
 }
 ```
 
-I only need one specific implementation:
+Why?
 
-```java
-ClickListener listener = new ClickListener() {
+Java requires captured local variables to remain unchanged, so the local class cannot observe unexpected changes to them.
 
-    @Override
-    public void onClick() {
-        System.out.println("Button clicked!");
-    }
-};
-```
-
-The idea is:
-
-```text
-ClickListener
-      ↑
-      │
-Anonymous implementation
-      │
-      └── Custom click behavior
-```
-
-I don't need to create a separate named class just for this small behavior.
+**Remember:** Local inner classes have limited scope and can access final or effectively final local variables.
 
 ---
 
-# 16. Local Class vs Anonymous Class
+# 6. Anonymous Inner Class
 
-These two can look similar, so I need to clearly separate them.
+An anonymous inner class is a class without a name.
 
-## Local Class
+It is declared and instantiated in a single expression, usually when we need a one-time implementation of an interface or an extension of a class.
 
-The class has a name:
+### Example: Notification
 
 ```java
-class BillCalculator {
+interface Notification {
 
+    void send();
 }
 ```
 
-But it exists only within a local scope.
-
-```text
-Named
-  ↓
-Limited scope
-```
-
-## Anonymous Class
-
-The class has no explicit name:
-
 ```java
-new ClickListener() {
+class Main {
 
-}
-```
+    public static void main(String[] args) {
 
-```text
-Unnamed
-   ↓
-Usually one-off implementation
-```
-
-So:
-
-```text
-Local Class
-    → Named + local scope
-
-
-Anonymous Class
-    → Unnamed + immediate implementation
-```
-
----
-
-# 17. Object Creation Syntax
-
-## Static Nested Class
-
-```java
-Outer.Nested object =
-        new Outer.Nested();
-```
-
-Example:
-
-```java
-BankAccount.AccountRules rules =
-        new BankAccount.AccountRules();
-```
-
----
-
-## Inner Class
-
-```java
-Outer outer =
-        new Outer();
-
-Outer.Inner object =
-        outer.new Inner();
-```
-
-Example:
-
-```java
-Student student =
-        new Student("Vivek");
-
-Student.Address address =
-        student.new Address();
-```
-
----
-
-## Local Class
-
-```java
-void method() {
-
-    class Helper {
-
-    }
-
-    Helper helper =
-            new Helper();
-}
-```
-
----
-
-## Anonymous Class
-
-```java
-ClickListener listener =
-        new ClickListener() {
+        Notification notification = new Notification() {
 
             @Override
-            public void onClick() {
-
+            public void send() {
+                System.out.println("Sending email notification");
             }
         };
+
+        notification.send();
+    }
+}
 ```
+
+### What Is Happening?
+
+1. `Notification` is an interface.
+2. We create an implementation without writing a separate named class.
+3. The anonymous class provides the implementation of `send()`.
+4. Java creates an object of that anonymous class immediately.
+5. We store the object in a `Notification` reference.
+
+### Important Points
+
+- An anonymous class has no class name.
+- It is declared and instantiated together.
+- It can implement one interface or extend one class.
+- It must implement the required abstract methods.
+- It cannot declare an explicit constructor because it has no name.
+- It can access accessible members of its enclosing class.
+- It can access final or effectively final local variables.
+
+**Remember:** Use an anonymous class when you need a small, one-time implementation.
 
 ---
 
-# 18. Complete Comparison
+# 7. Member Access Rules — The Most Important Section
 
-| Type                    | Main Relationship              | Outer Object Required? | Class Name? | Typical Use               |
-| ----------------------- | ------------------------------ | ---------------------: | ----------: | ------------------------- |
-| **Static Nested Class** | Related to outer class         |                     No |         Yes | Shared/class-level helper |
-| **Inner Class**         | Related to outer object        |                    Yes |         Yes | Object-specific behavior  |
-| **Local Class**         | Related to a method/block      |                     No |         Yes | Small local helper        |
-| **Anonymous Class**     | Related to a specific use case |                    No* |          No | One-off implementation    |
+Understanding which members can be accessed is essential for working confidently with nested classes.
 
-`*` An anonymous class does not require an outer-class object simply because it is anonymous.
+First, remember the two categories of members:
 
----
+| Member | Belongs to |
+|---|---|
+| Static variable/method | Class |
+| Instance variable/method | Object |
 
-# 19. The Big Picture
+Now understand how each nested class accesses them.
 
-I can now visualize the four types like this:
+## 7.1 Accessing Outer Class Members
 
-```text
-                         Nested Classes
-                              │
-          ┌───────────────────┼───────────────────┐
-          │                   │                   │
-          ↓                   ↓                   ↓
-   Static Nested           Inner               Local
-       Class               Class               Class
-          │                   │                   │
-          │                   │                   └── Inside method/block
-          │                   │
-          │                   └── Connected to
-          │                       outer object
-          │
-          └── Connected to
-              outer class
+| Outer class member | Static nested class | Member inner class |
+|---|---|---|
+| Static variable | Directly | Directly |
+| Static method | Directly | Directly |
+| Instance variable | Through outer object | Directly |
+| Instance method | Through outer object | Directly |
+| Private static member | Directly | Directly |
+| Private instance member | Through outer object | Directly |
 
-                              │
-                              ↓
-                       Anonymous Class
-                              │
-                              └── No explicit name
-```
+The same access principle applies to private members: `private` does not prevent a nested class from accessing members of its enclosing class.
 
----
-
-# 20. The Most Important Mental Model
-
-I don't want to memorize four unrelated definitions.
-
-I want to remember the relationship each type creates.
-
-```text
-STATIC NESTED CLASS
-        ↓
-Related to the OUTER CLASS
-        ↓
-No outer object required
-
-
-INNER CLASS
-        ↓
-Related to an OUTER OBJECT
-        ↓
-Outer object required
-
-
-LOCAL CLASS
-        ↓
-Related to a METHOD / BLOCK
-        ↓
-Limited scope
-
-
-ANONYMOUS CLASS
-        ↓
-Related to a specific USE CASE
-        ↓
-No explicit class name
-```
-
----
-
-# 21. How Do I Decide Which One To Use?
-
-I can ask myself:
-
-### Is the class logically related to another class but independent of its objects?
-
-```text
-        ↓
-Static Nested Class
-```
-
-### Does the class need to work directly with a particular outer object?
-
-```text
-        ↓
-Inner Class
-```
-
-### Do I need a helper only inside one method or block?
-
-```text
-        ↓
-Local Class
-```
-
-### Do I need a small one-off implementation?
-
-```text
-        ↓
-Anonymous Class
-```
-
----
-
-# 22. Common Mistakes
-
-## Mistake 1 — Thinking every nested class needs an outer object
-
-Not true.
-
-A static nested class does not.
-
-```java
-Outer.Nested obj =
-        new Outer.Nested();
-```
-
----
-
-## Mistake 2 — Thinking static nested classes can directly access instance variables
-
-They cannot.
+### Example
 
 ```java
 class Outer {
 
-    int value;
+    private static int staticValue = 10;
+    private int instanceValue = 20;
 
     static class Nested {
 
-        void show() {
-            // System.out.println(value);
+        void display(Outer object) {
+
+            System.out.println(staticValue);
+            System.out.println(object.instanceValue);
+        }
+    }
+
+    class Inner {
+
+        void display() {
+
+            System.out.println(staticValue);
+            System.out.println(instanceValue);
         }
     }
 }
 ```
 
-I need an explicit object:
+Why does this work?
+
+- `staticValue` belongs to the class, so both nested classes can access it directly.
+- `instanceValue` belongs to an object.
+- `Inner` already has an enclosing `Outer` object.
+- `Nested` does not have an enclosing `Outer` object, so we pass one explicitly.
+
+## 7.2 Can the Outer Class Access Private Members of a Nested Class?
+
+Yes.
+
+Java allows the enclosing class and its nested classes to access each other's private members.
 
 ```java
-void show(Outer outer) {
+class Outer {
 
-    System.out.println(outer.value);
+    class Inner {
+
+        private int value = 100;
+    }
+
+    void display() {
+
+        Inner inner = new Inner();
+
+        System.out.println(inner.value);
+    }
 }
 ```
 
+The outer class can access `inner.value`, even though it is private.
+
+**Important:** This special access relationship is between the enclosing class and its nested classes. It does not mean every unrelated class can access their private members.
+
 ---
 
-## Mistake 3 — Confusing static nested and inner classes
+# 8. Local and Anonymous Class Access Rules
 
-Remember:
+Local and anonymous classes follow additional rules because they are declared inside methods or blocks.
 
-```text
-Static Nested
-    ↓
-No outer object
+They can access:
 
+1. Their own members.
+2. Accessible members of the enclosing class.
+3. Local variables that are final or effectively final.
+4. Method parameters that are final or effectively final.
 
-Inner
-    ↓
-Outer object required
+Example:
+
+```java
+class Demo {
+
+    private String message = "Hello";
+
+    void display() {
+
+        int number = 10;
+
+        class Local {
+
+            void print() {
+                System.out.println(message);
+                System.out.println(number);
+            }
+        }
+
+        new Local().print();
+    }
+}
 ```
 
----
+Both `message` and `number` are accessible.
 
-## Mistake 4 — Thinking anonymous class means an object with no class
-
-An anonymous class **is still a class**.
-
-It simply has no explicit name.
-
-The class definition and object creation happen together.
+- `message` is an instance field of the enclosing object.
+- `number` is a local variable that is effectively final.
 
 ---
 
-## Mistake 5 — Using nested classes without understanding the relationship
+# 9. Constructors in Nested Classes
 
-I should not use nested classes just because Java allows them.
+Nested classes can have constructors just like normal classes, except anonymous classes.
 
-I should ask:
+### Static Nested Class
 
-> **Why does this class belong here?**
+```java
+class Outer {
 
-If the relationship doesn't make sense, a normal top-level class may be clearer.
+    static class Nested {
+
+        Nested() {
+            System.out.println("Nested constructor");
+        }
+    }
+}
+```
+
+Creation:
+
+```java
+Outer.Nested object = new Outer.Nested();
+```
+
+### Member Inner Class
+
+```java
+class Outer {
+
+    class Inner {
+
+        Inner() {
+            System.out.println("Inner constructor");
+        }
+    }
+}
+```
+
+Creation:
+
+```java
+Outer outer = new Outer();
+Outer.Inner inner = outer.new Inner();
+```
+
+### Local Inner Class
+
+A local inner class can also have a constructor.
+
+```java
+void display() {
+
+    class Local {
+
+        Local() {
+            System.out.println("Local constructor");
+        }
+    }
+
+    Local object = new Local();
+}
+```
+
+### Anonymous Inner Class
+
+An anonymous class cannot declare an explicit constructor because it has no class name.
+
+However, the constructor of its superclass is invoked, or an appropriate interface implementation object is created.
 
 ---
 
-# 23. What I Should Be Able To Explain After This Lesson
+# 10. Can Inner Classes Have Static Members?
 
-Before moving forward, I should be able to explain:
+A common misconception is that inner classes cannot contain static members.
 
-* What is a nested class?
-* Why would I put one class inside another?
-* What is a static nested class?
-* Why doesn't a static nested class require an outer object?
-* What can a static nested class access directly?
-* What is an inner class?
-* Why does an inner class require an outer object?
-* How does an inner class access outer instance data?
-* What is a local class?
-* Why would I keep a class inside a method?
-* What is an anonymous class?
-* Why would I use an anonymous class?
-* What is the difference between a local and anonymous class?
-* How do I create objects of each type?
-* When would each type make sense?
+Modern Java allows static members in inner classes. This restriction was relaxed in Java 16.
 
-If I can explain these concepts in my own words, I have actually understood Nested Classes instead of simply memorizing their syntax.
+For example:
+
+```java
+class Outer {
+
+    class Inner {
+
+        static int count = 10;
+
+        static void display() {
+            System.out.println(count);
+        }
+    }
+}
+```
+
+This is valid in Java 16 and later.
+
+**For practical learning:** Remember that a member inner class is non-static, but modern Java does allow it to declare static members.
 
 ---
 
-# Files For This Lesson
+# 11. Access Modifiers in Nested Classes
 
-I will keep each concept in a separate file so that I can learn and revise them independently.
+Nested classes can use access modifiers.
+
+| Modifier | Meaning |
+|---|---|
+| `public` | Accessible wherever the containing class is accessible |
+| `protected` | Accessible within the package and through subclass access rules |
+| `default` | Accessible within the same package |
+| `private` | Accessible only within the enclosing top-level class and its nested classes |
+
+Example:
+
+```java
+class Outer {
+
+    private class PrivateInner {
+    }
+
+    public static class PublicNested {
+    }
+}
+```
+
+Important distinction:
+
+- A member nested class can have access modifiers.
+- A local class cannot be declared `public`, `private`, or `protected`.
+- A top-level class also cannot be declared `private` or `protected`.
+
+---
+
+# 12. Nested Classes and Encapsulation
+
+Nested classes can help organize code and protect implementation details.
+
+For example, Java commonly uses a private static nested class when an implementation detail should remain hidden from other classes.
+
+```java
+class Computer {
+
+    private static class Processor {
+
+        void start() {
+            System.out.println("Processor started");
+        }
+    }
+
+    void startComputer() {
+
+        Processor processor = new Processor();
+        processor.start();
+    }
+}
+```
+
+Here:
+
+- `Processor` is hidden from unrelated classes.
+- `Computer` controls how it is used.
+- The implementation stays close to the class that owns it.
+
+This is one practical reason to use private nested classes.
+
+---
+
+# 13. Nested Class vs Inner Class
+
+These terms are related but not identical.
+
+**Nested Class:** Any class declared inside another class.
+
+**Inner Class:** A non-static nested class.
+
+Therefore:
+
+- Static nested class is not an inner class.
+- Member inner class is an inner class.
+- Local inner class is an inner class.
+- Anonymous inner class is commonly used as a syllabus term for anonymous classes declared in an enclosing context.
+
+---
+
+# 14. Object Creation Syntax — Quick Revision
+
+| Type | Object creation |
+|---|---|
+| Static Nested Class | `Outer.Nested obj = new Outer.Nested();` |
+| Member Inner Class | `Outer.Inner obj = outer.new Inner();` |
+| Local Inner Class | `Local obj = new Local();` inside its declaring scope |
+| Anonymous Inner Class | `Interface obj = new Interface() { ... };` |
+
+Understand the difference:
+
+- `new Outer.Nested()` does not require an outer object.
+- `outer.new Inner()` requires an existing outer object.
+- Local classes are created only inside their declared scope.
+- Anonymous classes are instantiated at the point where they are declared.
+
+---
+
+# 15. When Should I Use Each Type?
+
+| Type | Use when |
+|---|---|
+| Static Nested Class | The helper class belongs logically to the outer class but does not need its object state. |
+| Member Inner Class | The nested class needs access to a particular outer object's data. |
+| Local Inner Class | A helper class is needed only inside one method or block. |
+| Anonymous Inner Class | A one-time implementation or customization is required. |
+
+Do not use nested classes just to reduce the number of Java files. Use them when the relationship between the classes makes the code easier to understand and maintain.
+
+---
+
+# 16. Common Mistakes
+
+1. **Creating a member inner class without an outer object**
+
+   Incorrect:
+   ```java
+   Outer.Inner obj = new Outer.Inner();
+   ```
+
+   Correct:
+   ```java
+   Outer outer = new Outer();
+   Outer.Inner obj = outer.new Inner();
+   ```
+
+2. **Accessing an outer instance variable directly from a static nested class**
+
+   A static nested class needs an explicit outer object to access instance members.
+
+3. **Assuming private members cannot be accessed by nested classes**
+
+   Nested classes and their enclosing class can access each other's private members.
+
+4. **Modifying a local variable captured by a local or anonymous class**
+
+   Captured local variables must be final or effectively final.
+
+5. **Confusing static nested classes with inner classes**
+
+   A static nested class does not require an enclosing object.
+
+6. **Trying to declare a constructor in an anonymous class**
+
+   Anonymous classes have no name, so they cannot declare an explicit constructor.
+
+---
+
+# 17. Self-Check Questions
+
+Before completing this lesson, I should be able to answer these without looking at the README.
+
+1. What is a nested class?
+2. What are the four types of nested classes?
+3. What is the difference between a static nested class and a member inner class?
+4. Why does a member inner class require an outer object?
+5. Can an inner class access private members of its outer class?
+6. Can an outer class access private members of its nested class?
+7. Can a static nested class directly access an outer instance variable?
+8. What is the purpose of `OuterClass.this`?
+9. What is an effectively final variable?
+10. Why can a local class access only final or effectively final local variables?
+11. Can a local inner class have a constructor?
+12. Can an anonymous class have an explicit constructor?
+13. Can inner classes contain static members in modern Java?
+14. What is the difference between a nested class and an inner class?
+15. When should I use each type?
+
+---
+
+# 18. Lesson File Structure
 
 ```text
 L12_NestedClasses/
 │
+├── README.md
+│
 ├── C01_StaticNestedClass.java
+│
 ├── C02_InnerClass.java
-├── C03_LocalClass.java
-└── C04_AnonymousClass.java
+│
+├── C03_LocalInnerClass.java
+│
+└── C04_AnonymousInnerClass.java
 ```
 
-Each file will use an example that naturally fits the concept:
-
-```text
-C01_StaticNestedClass
-        ↓
-BankAccount → AccountRules
-
-C02_InnerClass
-        ↓
-Student → Address
-
-C03_LocalClass
-        ↓
-Order → BillCalculator
-
-C04_AnonymousClass
-        ↓
-Button → ClickListener
-```
-
-This way, I am learning **why the type exists**, not just copying its syntax.
+Each file should demonstrate one type of nested class with a simple, practical example.
 
 ---
 
-# Final Takeaway
+# Final Mental Model
 
-Nested classes are four different ways of keeping related code together.
+Remember these four ideas:
 
-```text
-Static Nested Class
-    → Related to the outer class
+- **Static Nested Class:** Belongs to the outer class; no outer object is required.
+- **Member Inner Class:** Belongs to an outer object; can directly access its instance members.
+- **Local Inner Class:** Exists only within its declaring method or block.
+- **Anonymous Inner Class:** An unnamed class declared and instantiated in one expression.
 
+The most important concept is understanding the relationship between a nested class and its enclosing class, especially how that relationship affects object creation and member access.
 
-Inner Class
-    → Related to a specific outer object
-
-
-Local Class
-    → Needed only inside a specific method/block
-
-
-Anonymous Class
-    → One-off unnamed implementation
-```
-
-The two distinctions I absolutely need to remember are:
-
-```text
-Static Nested Class
-        vs
-Inner Class
-
-No outer object             Outer object required
-        ↓                           ↓
-Related to class              Related to object
-```
-
-And:
-
-```text
-Local Class
-    → Has a name
-    → Limited scope
-
-
-Anonymous Class
-    → No explicit name
-    → Usually one-off behavior
-```
-
-The goal of this lesson is not to memorize four types.
-
-The goal is to look at Java code and understand:
-
-> **What is this nested class related to, why is it nested here, and why was this particular type chosen?**
-
-Once I can answer those questions, I have understood Nested Classes.
+If I understand these rules, I can confidently read, write, and maintain Java code that uses nested classes.
